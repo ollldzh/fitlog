@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="加盐煮的健身日记">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>加盐煮的健身日记</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0c0e; --bg2:#101216; --card:#16191f; --card2:#1d212a;
+    --line:#262b34; --line2:#333a45;
+    --text:#f3f4f6; --muted:#888f9b; --faint:#5a616c;
+    --accent:#ccff1a; --accent-dim:#9bc214; --orange:#ff5a3c; --good:#27d287; --blue:#52a8ff;
+    --disp:'Oswald','PingFang SC','Microsoft YaHei',sans-serif;
+    --body:'Archivo','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:var(--body); background:var(--bg); color:var(--text);
+    background-image:radial-gradient(circle at 50% -10%, #181d22 0%, var(--bg) 55%);
+    overflow:hidden;
+  }
+  .app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg);box-shadow:0 0 60px rgba(0,0,0,.5)}
+
+  /* header */
+  header{padding:18px 20px 10px;display:flex;align-items:flex-end;justify-content:space-between;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:9px}
+  .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;transform:rotate(-6deg)}
+  .logo svg{width:18px;height:18px}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:0;line-height:1.05}
+  .brand span{color:var(--accent);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;display:block;color:var(--faint)}
+  .datechip{font-family:var(--disp);text-align:right;line-height:1.05}
+  .datechip .d{font-size:24px;font-weight:600}
+  .datechip .m{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+
+  main{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 16px 110px;-webkit-overflow-scrolling:touch}
+  main::-webkit-scrollbar{width:0}
+  .view{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .stagger>*{animation:rise .4s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .sec-title{font-family:var(--disp);font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:18px 4px 10px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .sec-title::before{content:'';width:14px;height:2px;background:var(--accent)}
+
+  /* today hero */
+  .hero{background:linear-gradient(135deg,#1a1f17,#14161a);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden;margin-top:6px}
+  .hero::after{content:'';position:absolute;right:-30px;top:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(204,255,26,.18),transparent 70%)}
+  .hero .lbl{font-size:12px;color:var(--muted);letter-spacing:1px}
+  .hero .big{font-family:var(--disp);font-size:54px;font-weight:700;line-height:.95;margin:2px 0}
+  .hero .big small{font-size:18px;color:var(--muted);font-weight:500}
+  .hero .row{display:flex;gap:22px;margin-top:6px;position:relative;z-index:1}
+  .hero .row .k{font-family:var(--disp);font-size:22px;font-weight:600}
+  .hero .row .t{font-size:11px;color:var(--muted)}
+
+  .ex-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;margin-bottom:12px;position:relative}
+  .ex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .ex-head .nm{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:10px;font-weight:600;padding:3px 7px;border-radius:6px;letter-spacing:.5px;background:var(--card2);color:var(--muted);flex-shrink:0}
+  .ex-meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .x{background:none;border:none;color:var(--faint);font-size:18px;cursor:pointer;padding:2px 4px;line-height:1}
+  .sets{margin-top:10px}
+  .set-row{display:grid;grid-template-columns:24px 1fr 1fr 30px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+  .set-row .idx{font-family:var(--disp);font-weight:600;color:var(--accent);font-size:14px;text-align:center}
+  .set-row .v{font-family:var(--disp);font-size:17px;font-weight:500}
+  .set-row .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px;font-family:var(--body)}
+  .pr-badge{color:var(--orange);font-size:11px;margin-left:5px}
+  .addset{width:100%;margin-top:8px;background:none;border:1px dashed var(--line2);color:var(--muted);padding:9px;border-radius:10px;font-family:var(--body);font-size:13px;cursor:pointer;transition:.2s}
+  .addset:active{background:var(--card2);color:var(--text)}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--faint)}
+  .empty svg{width:46px;height:46px;opacity:.4;margin-bottom:12px}
+  .empty p{font-size:14px;line-height:1.6}
+
+  /* history */
+  .day-group{margin-bottom:8px}
+  .day-head{display:flex;align-items:baseline;gap:10px;padding:14px 4px 8px;position:sticky;top:-7px;background:var(--bg);z-index:2}
+  .day-head .dn{font-family:var(--disp);font-size:18px;font-weight:600}
+  .day-head .dw{font-size:12px;color:var(--muted)}
+  .day-head .dv{margin-left:auto;font-size:12px;color:var(--accent);font-family:var(--disp);font-weight:500}
+  .hist-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px}
+  .hist-card .top{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .hist-card .top .nm{font-weight:600;font-size:15px}
+  .hist-card .top .sm{font-size:12px;color:var(--muted);margin-top:2px}
+  .chev{color:var(--faint);transition:.25s}
+  .hist-card.open .chev{transform:rotate(90deg)}
+  .hist-detail{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .hist-detail .inner{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+  .hd-line{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:var(--muted)}
+  .hd-line b{color:var(--text);font-family:var(--disp);font-weight:500}
+
+  /* stats */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px}
+  .stat .n{font-family:var(--disp);font-size:34px;font-weight:700;line-height:1}
+  .stat .n small{font-size:14px;color:var(--muted);font-weight:500}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:5px}
+  .stat.hl{background:linear-gradient(135deg,#1c2113,var(--card));border-color:#3a4520}
+  .stat.hl .n{color:var(--accent)}
+
+  .chart-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px 8px;margin-top:6px}
+  .chart-card .cap{font-size:12px;color:var(--muted);margin-bottom:14px;padding:0 4px}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:130px;padding:0 2px}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:30px;background:linear-gradient(180deg,var(--accent),var(--accent-dim));border-radius:5px 5px 2px 2px;min-height:3px;transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative}
+  .bar-lbl{font-size:9px;color:var(--faint);font-family:var(--disp)}
+  .bar-val{font-size:9px;color:var(--muted);font-family:var(--disp);height:12px}
+
+  .pr-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+  .pr-row .nm{font-weight:500;font-size:14px}
+  .pr-row .vv{font-family:var(--disp);font-weight:600;font-size:18px;color:var(--orange)}
+  .pr-row .vv small{font-size:11px;color:var(--muted);font-weight:400}
+
+  /* library */
+  .mg-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;margin:0 -16px;padding-left:16px;padding-right:16px}
+  .mg-tabs::-webkit-scrollbar{height:0}
+  .mg-tab{flex-shrink:0;padding:8px 15px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:.2s}
+  .mg-tab.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
+  .lib-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
+  .lib-item .nm{font-weight:500;font-size:15px}
+  .lib-item .ty{font-size:11px;color:var(--faint);margin-top:2px}
+  .lib-add{background:var(--accent);color:#111;border:none;width:34px;height:34px;border-radius:10px;font-size:22px;font-weight:600;cursor:pointer;display:grid;place-items:center;line-height:1}
+  .lib-add:active{transform:scale(.9)}
+
+  /* bottom nav */
+  nav{position:absolute;bottom:0;left:0;right:0;height:78px;background:rgba(14,16,19,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;padding:8px 8px 18px;z-index:30}
+  .nav-btn{flex:1;background:none;border:none;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:var(--body);font-size:10px;font-weight:500;padding-top:8px;transition:.2s}
+  .nav-btn svg{width:22px;height:22px;stroke-width:1.8}
+  .nav-btn.on{color:var(--accent)}
+
+  /* FAB */
+  .fab{position:absolute;bottom:92px;right:18px;width:56px;height:56px;border-radius:50%;background:var(--accent);border:none;color:#111;font-size:30px;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(204,255,26,.3);z-index:25;transition:.2s}
+  .fab:active{transform:scale(.92)}
+
+  /* modal / sheet */
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:.25s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg2);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);z-index:41;transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.85,.25,1);max-height:88%;display:flex;flex-direction:column}
+  .sheet.show{transform:none}
+  .sheet .grab{width:40px;height:4px;background:var(--line2);border-radius:3px;margin:10px auto 4px}
+  .sheet h3{font-family:var(--disp);font-size:19px;font-weight:600;padding:8px 20px 14px;letter-spacing:.5px}
+  .sheet-body{overflow-y:auto;padding:0 20px 20px}
+  .sheet-body::-webkit-scrollbar{width:0}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
+  .inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 14px;color:var(--text);font-family:var(--disp);font-size:18px;font-weight:500;outline:none}
+  .inp:focus{border-color:var(--accent)}
+  .inp::placeholder{color:var(--faint);font-family:var(--body);font-size:14px}
+  .two{display:flex;gap:11px}
+  .two>div{flex:1}
+  .btn{width:100%;background:var(--accent);color:#111;border:none;border-radius:13px;padding:15px;font-family:var(--disp);font-size:16px;font-weight:600;letter-spacing:1px;cursor:pointer;text-transform:uppercase;transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line2)}
+  .pick-list{max-height:50vh;overflow-y:auto}
+  .pick-list::-webkit-scrollbar{width:0}
+  .pick{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .pick .nm{font-size:15px;font-weight:500}
+  .pick .pg{font-size:11px;color:var(--faint)}
+  .seg{display:flex;background:var(--card);border-radius:11px;padding:4px;margin-bottom:14px}
+  .seg button{flex:1;background:none;border:none;color:var(--muted);padding:9px;border-radius:8px;font-family:var(--body);font-size:13px;cursor:pointer;font-weight:500}
+  .seg button.on{background:var(--accent);color:#111;font-weight:600}
+  .toast{position:absolute;bottom:160px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--line2);color:var(--text);padding:11px 20px;border-radius:30px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M4 9v6M20 9v6M6.5 12h11"/></svg>
+      </div>
+      <div>
+        <span>加盐煮 · TRAINING LOG</span>
+        <h1>加盐煮的健身日记</h1>
+      </div>
+    </div>
+    <div class="datechip" id="datechip"></div>
+  </header>
+
+  <main id="main"></main>
+
+  <button class="fab" id="fab">+</button>
+
+  <nav id="nav">
+    <button class="nav-btn on" data-v="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>今天</button>
+    <button class="nav-btn" data-v="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h12"/></svg>历史</button>
+    <button class="nav-btn" data-v="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>统计</button>
+    <button class="nav-btn" data-v="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>动作库</button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <h3 id="sheetTitle"></h3>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- 动作库 ---------- */
+const LIB = {
+  '胸':[['杠铃卧推','s'],['哑铃卧推','s'],['上斜哑铃推','s'],['双杠臂屈伸','s'],['蝴蝶机夹胸','s'],['俯卧撑','s']],
+  '背':[['引体向上','s'],['高位下拉','s'],['杠铃划船','s'],['单臂哑铃划船','s'],['硬拉','s'],['坐姿划船','s']],
+  '腿':[['杠铃深蹲','s'],['腿举','s'],['罗马尼亚硬拉','s'],['腿屈伸','s'],['腿弯举','s'],['站姿提踵','s'],['保加利亚分腿蹲','s']],
+  '肩':[['杠铃推举','s'],['哑铃推举','s'],['哑铃侧平举','s'],['前平举','s'],['绳索面拉','s'],['耸肩','s']],
+  '手臂':[['杠铃弯举','s'],['哑铃弯举','s'],['锤式弯举','s'],['绳索下压','s'],['窄距卧推','s'],['过顶臂屈伸','s']],
+  '核心':[['卷腹','s'],['平板支撑','c'],['悬垂举腿','s'],['俄罗斯转体','s']],
+  '有氧':[['跑步','c'],['椭圆机','c'],['划船机','c'],['动感单车','c'],['跳绳','c']],
+};
+const groupOf = {};
+Object.entries(LIB).forEach(([g,arr])=>arr.forEach(([n,t])=>groupOf[n]={g,t}));
+
+/* ---------- 状态 / 存储 ---------- */
+const STORE_KEY='fitlog_workouts_v1';
+let state={ view:'today', workouts:[], curMG:'胸' };
+const todayStr=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+async function loadData(){
+  // 在 Claude 网页里：用沙盒存储，首次展示样例数据
+  try{
+    if(window.storage){
+      const r=await window.storage.get(STORE_KEY);
+      if(r&&r.value){ state.workouts=JSON.parse(r.value); return; }
+      state.workouts=seed(); return;
+    }
+  }catch(e){}
+  // 在手机/独立浏览器里：用本地存储，首次为空白
+  try{
+    const ls=localStorage.getItem(STORE_KEY);
+    if(ls){ state.workouts=JSON.parse(ls); return; }
+  }catch(e){}
+  state.workouts=[];
+}
+async function saveData(){
+  try{ if(window.storage){ await window.storage.set(STORE_KEY, JSON.stringify(state.workouts)); return; } }catch(e){}
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state.workouts)); }catch(e){}
+}
+function seed(){
+  const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+  return [
+    {id:uid(),date:d(8),ex:[
+      {id:uid(),name:'杠铃深蹲',g:'腿',t:'s',sets:[{w:80,r:8},{w:90,r:6},{w:90,r:6},{w:100,r:4}]},
+      {id:uid(),name:'罗马尼亚硬拉',g:'腿',t:'s',sets:[{w:70,r:10},{w:70,r:10},{w:80,r:8}]},
+      {id:uid(),name:'腿屈伸',g:'腿',t:'s',sets:[{w:45,r:12},{w:50,r:12}]},
+    ]},
+    {id:uid(),date:d(5),ex:[
+      {id:uid(),name:'杠铃卧推',g:'胸',t:'s',sets:[{w:60,r:10},{w:70,r:8},{w:75,r:6}]},
+      {id:uid(),name:'上斜哑铃推',g:'胸',t:'s',sets:[{w:24,r:10},{w:26,r:8}]},
+      {id:uid(),name:'绳索下压',g:'手臂',t:'s',sets:[{w:30,r:14},{w:35,r:12}]},
+    ]},
+    {id:uid(),date:d(2),ex:[
+      {id:uid(),name:'引体向上',g:'背',t:'s',sets:[{w:0,r:10},{w:0,r:8},{w:0,r:7}]},
+      {id:uid(),name:'杠铃划船',g:'背',t:'s',sets:[{w:50,r:10},{w:60,r:8},{w:60,r:8}]},
+      {id:uid(),name:'跑步',g:'有氧',t:'c',sets:[{min:20,km:3.2}]},
+    ]},
+  ];
+}
+
+/* ---------- 计算 ---------- */
+const volOfEx=ex=> ex.t==='c'?0: ex.sets.reduce((s,x)=>s+(x.w||0)*(x.r||0),0);
+const volOfWk=w=> w.ex.reduce((s,e)=>s+volOfEx(e),0);
+function getToday(){ return state.workouts.find(w=>w.date===todayStr()); }
+function ensureToday(){ let t=getToday(); if(!t){ t={id:uid(),date:todayStr(),ex:[]}; state.workouts.push(t);} return t; }
+function bestPR(){ // 各动作历史最大单组重量
+  const m={};
+  state.workouts.forEach(w=>w.ex.forEach(e=>{ if(e.t==='c')return; e.sets.forEach(s=>{ if(s.w>(m[e.name]||0)) m[e.name]=s.w; }); }));
+  return m;
+}
+function thisWeekCount(){
+  const now=new Date(); const day=(now.getDay()+6)%7; const mon=new Date(now); mon.setDate(now.getDate()-day); mon.setHours(0,0,0,0);
+  return state.workouts.filter(w=>new Date(w.date)>=mon && volOfWk(w)>=0 && w.ex.length>0).length;
+}
+
+/* ---------- 渲染 ---------- */
+const $=s=>document.querySelector(s);
+const main=$('#main');
+function fmt(n){ return n>=1000?(n/1000).toFixed(1)+'k':String(Math.round(n)); }
+
+function render(){
+  $('#datechip').innerHTML=`<div class="d">${new Date().getDate()}</div><div class="m">${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][new Date().getMonth()]}</div>`;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===state.view));
+  $('#fab').style.display=(state.view==='today'||state.view==='library')?'grid':'none';
+  ({today:renderToday,history:renderHistory,stats:renderStats,library:renderLibrary})[state.view]();
+}
+
+function renderToday(){
+  const t=getToday();
+  const exs=t?t.ex:[];
+  const vol=t?volOfWk(t):0;
+  const totalSets=exs.reduce((s,e)=>s+(e.t==='c'?0:e.sets.length),0);
+  let h=`<div class="view"><div class="hero">
+      <div class="lbl">今日训练容量</div>
+      <div class="big">${fmt(vol)}<small> kg</small></div>
+      <div class="row">
+        <div><div class="k">${exs.length}</div><div class="t">个动作</div></div>
+        <div><div class="k">${totalSets}</div><div class="t">总组数</div></div>
+        <div><div class="k">${new Date().getDate()}/${new Date().getMonth()+1}</div><div class="t">日期</div></div>
+      </div></div>`;
+  if(exs.length===0){
+    h+=`<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+      <p>今天还没有记录<br>点右下角 + 开始训练</p></div>`;
+  }else{
+    h+=`<div class="sec-title">今日动作</div><div class="stagger">`;
+    exs.forEach((e,i)=>{ h+=exCard(e,i); });
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  main.innerHTML=h;
+  main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ removeEx(b.dataset.rm); });
+  main.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>openAddSet(b.dataset.as));
+  main.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ const[ei,si]=b.dataset.rs.split('|'); removeSet(ei,+si); });
+}
+function exCard(e,i){
+  const pr=bestPR();
+  let inner;
+  if(e.t==='c'){
+    inner=e.sets.map((s,si)=>`<div class="set-row"><div class="idx">${si+1}</div>
+        <div class="v">${s.min||0}<small>min</small></div>
+        <div class="v">${s.km||0}<small>km</small></div>
+        <button class="x" data-rs="${e.id}|${si}">×</button></div>`).join('');
+  }else{
+    inner=e.sets.map((s,si)=>{
+      const isPR = s.w>0 && s.w===pr[e.name];
+      return `<div class="set-row"><div class="idx">${si+1}</div>
+        <div class="v">${s.w}<small>kg</small>${isPR?'<span class="pr-badge">PR</span>':''}</div>
+        <div class="v">${s.r}<small>次</small></div>
+        <button class="x" data-rs="${e.id}|${si}">×</button></div>`;
+    }).join('');
+  }
+  const meta = e.t==='c'? `${e.sets.length} 段` : `${e.sets.length} 组 · ${fmt(volOfEx(e))} kg`;
+  return `<div class="ex-card" style="animation-delay:${i*0.05}s">
+    <div class="ex-head">
+      <div><div class="nm">${e.name}<span class="tag">${e.g}</span></div><div class="ex-meta">${meta}</div></div>
+      <button class="x" data-rm="${e.id}">×</button>
+    </div>
+    <div class="sets">${inner}</div>
+    <button class="addset" data-as="${e.id}">+ 加一${e.t==='c'?'段':'组'}</button>
+  </div>`;
+}
+
+function renderHistory(){
+  const ws=[...state.workouts].filter(w=>w.ex.length>0).sort((a,b)=>b.date<a.date?-1:1);
+  let h=`<div class="view">`;
+  if(ws.length===0){ h+=`<div class="empty"><p>还没有训练记录</p></div></div>`; main.innerHTML=h; return; }
+  ws.forEach(w=>{
+    const dt=new Date(w.date);
+    const wk=['周日','周一','周二','周三','周四','周五','周六'][dt.getDay()];
+    h+=`<div class="day-group"><div class="day-head">
+        <div class="dn">${dt.getMonth()+1}/${dt.getDate()}</div><div class="dw">${wk}</div>
+        <div class="dv">${fmt(volOfWk(w))} kg</div></div>`;
+    h+=`<div class="hist-card" data-id="${w.id}">
+        <div class="top"><div><div class="nm">${w.ex.map(e=>e.name).slice(0,3).join('、')}${w.ex.length>3?' …':''}</div>
+        <div class="sm">${w.ex.length} 个动作 · ${w.ex.reduce((s,e)=>s+e.sets.length,0)} 组</div></div>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="hist-detail"><div class="inner">${w.ex.map(e=>{
+          const det = e.t==='c'? e.sets.map(s=>`${s.min||0}min`).join(' · ') : e.sets.map(s=>`${s.w}×${s.r}`).join('  ');
+          return `<div class="hd-line"><span>${e.name}</span><b>${det}</b></div>`;
+        }).join('')}</div></div></div></div>`;
+  });
+  h+=`</div>`;
+  main.innerHTML=h;
+  main.querySelectorAll('.hist-card').forEach(c=>{
+    c.querySelector('.top').onclick=()=>{
+      const d=c.querySelector('.hist-detail');
+      const open=c.classList.toggle('open');
+      d.style.maxHeight=open?d.querySelector('.inner').scrollHeight+12+'px':'0';
+    };
+  });
+}
+
+function renderStats(){
+  const ws=state.workouts.filter(w=>w.ex.length>0);
+  const totalVol=ws.reduce((s,w)=>s+volOfWk(w),0);
+  const totalSets=ws.reduce((s,w)=>s+w.ex.reduce((a,e)=>a+e.sets.length,0),0);
+  const recent=[...ws].sort((a,b)=>a.date<b.date?-1:1).slice(-7);
+  const max=Math.max(1,...recent.map(volOfWk));
+  const prs=Object.entries(bestPR()).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  let h=`<div class="view"><div class="sec-title">总览</div>
+    <div class="stat-grid stagger">
+      <div class="stat hl"><div class="n">${ws.length}</div><div class="l">累计训练次数</div></div>
+      <div class="stat"><div class="n">${thisWeekCount()}</div><div class="l">本周已练</div></div>
+      <div class="stat"><div class="n">${fmt(totalVol)}<small> kg</small></div><div class="l">累计总容量</div></div>
+      <div class="stat"><div class="n">${totalSets}</div><div class="l">累计总组数</div></div>
+    </div>
+    <div class="sec-title">最近容量趋势</div>
+    <div class="chart-card"><div class="cap">最近 ${recent.length} 次训练 · 单位 kg</div>
+      <div class="bars">${recent.map(w=>{
+        const v=volOfWk(w); const ht=Math.max(3,v/max*100);
+        const dt=new Date(w.date);
+        return `<div class="bar-wrap"><div class="bar-val">${fmt(v)}</div><div class="bar" style="height:${ht}%"></div><div class="bar-lbl">${dt.getMonth()+1}/${dt.getDate()}</div></div>`;
+      }).join('')}</div></div>`;
+  if(prs.length){
+    h+=`<div class="sec-title">个人最佳 (PR)</div>`;
+    prs.forEach(([n,w])=>{ h+=`<div class="pr-row"><div class="nm">${n}<div class="ty" style="font-size:11px;color:var(--faint);margin-top:2px">${groupOf[n]?groupOf[n].g:''}</div></div><div class="vv">${w}<small> kg</small></div></div>`; });
+  }
+  h+=`</div>`;
+  main.innerHTML=h;
+}
+
+function renderLibrary(){
+  let h=`<div class="view"><div class="mg-tabs">`;
+  Object.keys(LIB).forEach(g=>{ h+=`<button class="mg-tab ${g===state.curMG?'on':''}" data-mg="${g}">${g}</button>`; });
+  h+=`</div><div class="stagger">`;
+  LIB[state.curMG].forEach((it,i)=>{
+    h+=`<div class="lib-item" style="animation-delay:${i*0.04}s"><div><div class="nm">${it[0]}</div><div class="ty">${it[1]==='c'?'有氧 / 计时':'力量 · 重量×次数'}</div></div>
+        <button class="lib-add" data-add="${it[0]}">+</button></div>`;
+  });
+  h+=`</div></div>`;
+  main.innerHTML=h;
+  main.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{ state.curMG=b.dataset.mg; renderLibrary(); });
+  main.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ addExercise(b.dataset.add); toast('已加入今日训练'); });
+}
+
+/* ---------- 操作 ---------- */
+async function addExercise(name){
+  const t=ensureToday();
+  const info=groupOf[name]||{g:'其他',t:'s'};
+  t.ex.push({id:uid(),name,g:info.g,t:info.t,sets:[]});
+  await saveData();
+}
+async function removeEx(id){ const t=getToday(); if(!t)return; t.ex=t.ex.filter(e=>e.id!==id); await saveData(); renderToday(); }
+async function removeSet(eid,si){ const t=getToday(); const e=t.ex.find(x=>x.id===eid); e.sets.splice(si,1); await saveData(); renderToday(); }
+
+/* ---------- 底部弹层 ---------- */
+const sheet=$('#sheet'), scrim=$('#scrim');
+function openSheet(title){ $('#sheetTitle').textContent=title; sheet.classList.add('show'); scrim.classList.add('show'); }
+function closeSheet(){ sheet.classList.remove('show'); scrim.classList.remove('show'); }
+scrim.onclick=closeSheet;
+
+function openPicker(){
+  openSheet('选择动作');
+  let h=`<div class="seg">`;
+  Object.keys(LIB).forEach((g,i)=>h+=`<button class="${i===0?'on':''}" data-pg="${g}">${g}</button>`);
+  h+=`</div><div class="pick-list" id="pickList"></div>
+      <div class="field" style="margin-top:14px"><label>找不到？自定义动作</label>
+      <input class="inp" id="customName" placeholder="输入动作名称"></div>
+      <button class="btn ghost" id="addCustom">+ 添加自定义动作</button>`;
+  $('#sheetBody').innerHTML=h;
+  const fill=g=>{ $('#pickList').innerHTML=LIB[g].map(it=>`<div class="pick" data-pick="${it[0]}"><div class="nm">${it[0]}</div><div class="pg">${it[1]==='c'?'有氧':'力量'}</div></div>`).join('');
+    $('#pickList').querySelectorAll('[data-pick]').forEach(p=>p.onclick=async()=>{ await addExercise(p.dataset.pick); closeSheet(); state.view='today'; render(); toast('已添加 '+p.dataset.pick); }); };
+  fill(Object.keys(LIB)[0]);
+  $('#sheetBody').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ $('#sheetBody').querySelectorAll('[data-pg]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); fill(b.dataset.pg); });
+  $('#addCustom').onclick=async()=>{ const v=$('#customName').value.trim(); if(!v)return; const t=ensureToday(); t.ex.push({id:uid(),name:v,g:'自定义',t:'s',sets:[]}); await saveData(); closeSheet(); state.view='today'; render(); toast('已添加 '+v); };
+}
+
+function openAddSet(eid){
+  const t=getToday(); const e=t.ex.find(x=>x.id===eid); if(!e)return;
+  openSheet(e.name);
+  const last=e.sets[e.sets.length-1];
+  if(e.t==='c'){
+    $('#sheetBody').innerHTML=`<div class="two">
+      <div class="field"><label>时长 (分钟)</label><input class="inp" id="f1" type="number" inputmode="decimal" value="${last?last.min:20}"></div>
+      <div class="field"><label>距离 (km)</label><input class="inp" id="f2" type="number" inputmode="decimal" value="${last?last.km:''}" placeholder="选填"></div>
+      </div><button class="btn" id="saveSet">记录这一段</button>`;
+  }else{
+    $('#sheetBody').innerHTML=`<div class="two">
+      <div class="field"><label>重量 (kg)</label><input class="inp" id="f1" type="number" inputmode="decimal" value="${last?last.w:''}" placeholder="0"></div>
+      <div class="field"><label>次数</label><input class="inp" id="f2" type="number" inputmode="numeric" value="${last?last.r:''}" placeholder="0"></div>
+      </div><button class="btn" id="saveSet">记录这一组</button>`;
+  }
+  setTimeout(()=>$('#f1').focus(),350);
+  $('#saveSet').onclick=async()=>{
+    const a=parseFloat($('#f1').value)||0, b=parseFloat($('#f2').value)||0;
+    if(e.t==='c'){ if(a<=0)return; e.sets.push({min:a,km:b}); }
+    else{ if(b<=0)return; e.sets.push({w:a,r:b}); }
+    await saveData(); closeSheet(); render(); toast('已记录');
+  };
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1600); }
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{ state.view=b.dataset.v; render(); });
+$('#fab').onclick=()=>{ if(state.view==='library'){ state.view='today'; render(); } openPicker(); };
+
+/* ---------- 启动 ---------- */
+(async()=>{ await loadData(); render(); })();
+</script>
+</body>
+</html>
